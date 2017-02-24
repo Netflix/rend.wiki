@@ -6,7 +6,13 @@ This image shows the basic structure of the handler. It's a common design patter
 
 Relay detail
 ------------
-The relay selects a backend connection randomly for each incoming request.
+The relay selects a backend connection randomly for each incoming request. To avoid lock contention, each external connection has an independent random number generator seeded by true random data from the OS. This means each connection can completely independently choose which connection it will submit each request to. A submission is just a channel send.
+
+On the side, each relay has a monitor that constantly checks on the load that each backend connection is taking and adds a connection if it's needed. This happens on a regular schedule, every few seconds or so. It currently uses a high water mark algorithm, meaning it only expands the pool and does not contract it.
+
+The monitor pulls the average  batch size from each pooled connection to calculate the overall load factor and will add a connection if it above the configured ratio. It will also scale up if some connections have a disproportionately high load during the interval, the ratio of which is also configurable. This is to avoid situations where one or two connections in a small pool are getting overloaded but the overall load is not above the load factor limit.
+
+Maxima used to be collected to calculate some heuristics but since they were a bit unreliable in terms of scaling, averages are used. Some strategies that were tried but did not pan out include multiple maxed out batches in a row, notifying the monitor to run asynchronously, and simply using the max batch sizes in the load factor calculation. In local testing, these didn't tend to accurately represent the conditions as much as the average did.
 
 [[images/rend_batch_handler_relay.png|alt=Relay detail]]
 
