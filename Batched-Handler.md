@@ -6,6 +6,8 @@ This image shows the basic structure of the handler. It's a common design patter
 
 Handler frontend
 ------------
+The handler frontend, the bit that is synchronous with the external connection, is a relatively simple component. For every request that comes in it will submit the request to the relay to be sent on one of the pooled connection and then block on a response channel. The request that is submitted contains a response channel that the frontend blocks on.
+
 [[images/rend_batch_handler_frontend.png|alt=Batch handler frontend]]
 
 Relay detail
