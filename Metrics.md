@@ -1,0 +1,6 @@
+- [ ] general info
+- [ ] counters
+- [ ] histograms
+- [ ] gauges
+- [ ] callback counters and gauges
+- [ ] endpoint format
