@@ -20,5 +20,7 @@ Pooled connection detail
 ------------
 Each pooled connection is actually a connection to the external store (Memcached) and two goroutines, one for batching up requests and writing and the other for reading the responses off the connection, matching them with the response channels, and sending off those responses. This also handles the cases like multi-gets where there may be multiple responses going to the same response channel.
 
+In the picture below you can think of the construction of each pooled connection as three asynchronously running domains, very similar to how network hardware works. At the top is the domain that includes the constructs dedicated to each external connection (a bunch of goroutines connected to clients), on the left is a goroutine that batches requests up and writes them out, and on the right is a goroutine that reads responses off the socket and sends the responses back to the goroutines in the external connection domain. The reader knows what to expect because the batcher sends over a map of request ID -> response channel for each batch it sends.
+
 [[images/rend_batch_handler_pooled_connection.png|alt=Batch handler pooled connection detail]]
 
