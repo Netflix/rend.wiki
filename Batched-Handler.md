@@ -4,6 +4,10 @@ This image shows the basic structure of the handler. It's a common design patter
 
 [[images/rend_batch_handler_high_level.png|alt=Batch handler overview]]
 
+Handler frontend
+------------
+[[images/rend_batch_handler_frontend.png|alt=Batch handler frontend]]
+
 Relay detail
 ------------
 The relay selects a backend connection randomly for each incoming request. To avoid lock contention, each external connection has an independent random number generator seeded by true random data from the OS. This means each connection can completely independently choose which connection it will submit each request to. A submission is just a channel send.
