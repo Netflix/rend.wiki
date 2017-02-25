@@ -12,6 +12,8 @@ On the side, each relay has a monitor that constantly checks on the load that ea
 
 The monitor pulls the average  batch size from each pooled connection to calculate the overall load factor and will add a connection if it above the configured ratio. It will also scale up if some connections have a disproportionately high load during the interval, the ratio of which is also configurable. This is to avoid situations where one or two connections in a small pool are getting overloaded but the overall load is not above the load factor limit.
 
+It should be noted here that there are no locks in the hot path to making a request except the ones around the channel sends and receives. Adding a connection, choosing one to send to, and reading statistics from the pooled connections are all done with lock-free methods.
+
 Maxima used to be collected to calculate some heuristics but since they were a bit unreliable in terms of scaling, averages are used. Some strategies that were tried but did not pan out include multiple maxed out batches in a row, notifying the monitor to run asynchronously, and simply using the max batch sizes in the load factor calculation. In local testing, these didn't tend to accurately represent the conditions as much as the average did.
 
 [[images/rend_batch_handler_relay.png|alt=Relay detail]]
