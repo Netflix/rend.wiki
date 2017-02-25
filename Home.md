@@ -6,7 +6,7 @@ Documentation checklist
 - [ ] Handlers
   - [ ] Regular handler
   - [ ] Chunked handler
-  - [ ] Batch handler
+  - [x] Batched handler
 - [ ] Metrics package
 - [ ] Monitoring / metrics produced
 - [ ] Components and interfaces
