@@ -8,8 +8,12 @@ Documentation checklist
   - [ ] Chunked handler
   - [ ] Batch handler
 - [ ] Metrics package
+- [ ] Monitoring / metrics produced
 - [ ] Components and interfaces
   - [ ] Server
   - [ ] Orchestrator
   - [ ] Handler
   - [ ] Protocol
+- [ ] Configuration
+- [ ] FAQ
+- [ ] Getting started
