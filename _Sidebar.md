@@ -1,4 +1,4 @@
-- [Home](https://github.com/Netflix/rend/wiki)
-- [Handlers](https://github.com/Netflix/rend/wiki/Handlers)
-   - [Batched Handler](https://github.com/Netflix/rend/wiki/Batched-Handler)
-- [Metrics](https://github.com/Netflix/rend/wiki/Metrics)
+- **[Home](https://github.com/Netflix/rend/wiki)**
+- **[Handlers](https://github.com/Netflix/rend/wiki/Handlers)**
+   - **[Batched Handler](https://github.com/Netflix/rend/wiki/Batched-Handler)**
+- **[Metrics](https://github.com/Netflix/rend/wiki/Metrics)**
