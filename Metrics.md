@@ -148,3 +148,24 @@ foo_float_cb|type*gauge|dataType*float64 0.4
 The `BulkCallback` API is used when there are many metrics to add all at once which would be either too burdensome to do as separate functions, or simply more efficient to batch. The callback function type returns slices of `IntMetric` and `FloatMetric`, which are composite types that already contain the tags. This means that the user of this API is expected to properly tag things as counters or gauges and with the proper data type. The tag keys for type and data type can be accessed as the `metrics.TagMetricType` and `metrics.TagDataType` respectively. There are also constants for counter and gauge types as well as uint64 and float64 data types, which are `metrics. MetricTypeCounter`, `metrics. MetricTypeGauge`, `metrics. DataTypeUint64`, and `metrics. DataTypeFloat64` respectively.
 
 The bulk API is more complex to use and has less hand holding, so it is recommended to use the regular counters and gauges or callback gauges as needed.
+
+## Histograms
+
+The histograms are primarily meant for recording timing information, though they can be used for anything else that exhibits a distribution. Timing information in Rend is gathered by using the timer package, which predates the changes in Go 1.8 that enabled accurate timing. The histograms in Rend capture the timing distribution for all of the different kinds of requests, including ones to the backend L1 and L2 caches.
+
+Thee are two types of histograms that are simultaneously maintained behind the same API: a locally-significant histogram that stores the raw samples to get exact percentiles for the process, and a collectively significant bucketized histogram that matches the [Spectator](https://github.com/Netflix/spectator) [`PercentileTimer`](http://netflix.github.io/spectator/en/latest/javadoc/spectator-api/com/netflix/spectator/api/histogram/PercentileTimer.html)'s buckets. This allows aggregate percentiles across clusters with a small error. The [Atlas](https://github.com/Netflix/atlas) system does this for us internally (see: https://github.com/Netflix/atlas/wiki/math-percentiles).
+
+Histograms can be registered using the `AddHistogram` method:
+
+```go
+HistFoo = metrics.AddHistogram("foo", false, nil)
+```
+
+The fist parameter is the name of the histogram, the second is whether or not the histogram is sampled, where one in 4 observations are kept, and the last is any custom tags to be added.
+
+Observations can be added to the histogram using the `ObserveHist` method:
+
+```go
+metrics.ObserveHist(HistFoo, 40)
+```
+
