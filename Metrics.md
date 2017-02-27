@@ -97,3 +97,30 @@ In the endpoint output they have the `type` tag set to `counter` and the `dataTy
 ```
 foo|type*counter|dataType*uint64 5
 ```
+
+## Gauges
+
+Gauges are meant to track a resource over time that may vary up and down. The downside is that they are fairly low fidelity; you only get one sample per period, the last one. The metrics package provides the ability to produce both integer (uint64) and float (float64) gauges. Like counters, gauges have no concept of time segmentation, the latest value is always returned. Since there are two data types it's important to note that they are two separate spaces as far as the metrics package is concerned. Registering a metric "foo" for both float and int gauges will provide two separate identifiers that are *not* interchangeable.
+
+Gauges can be registered with the metrics package by using the `AddIntGauge` and `AddFloatGauge` methods:
+
+```go
+var (
+    MetricFooInt   = metrics.AddIntGauge("foo_int", nil)
+    MetricFooFloat = metrics.AddFloatGauge("foo_float", nil)
+)
+```
+
+And set using the `SetIntGauge` or `SetFloatGauge` methods as appropriate (make sure to use the right one or you can corrupt your metrics):
+
+```go
+metrics.SetIntGauge(MetricFooInt, 4)
+metrics.SetFloatGauge(MetricFooFloat, 0.4)
+```
+
+In the endpoint output they have the `type` tag set to `gauge` and the `dataType` tag set to `uint64` for int counters and `float64` for float counters. In the above example, the endpoint would return:
+
+```
+foo_int|type*gauge|dataType*uint64 4
+foo_float|type*gauge|dataType*float64 0.4
+```
