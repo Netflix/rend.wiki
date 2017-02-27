@@ -1,9 +1,9 @@
 - [x] general info
-- [ ] counters
+- [x] counters
 - [ ] histograms
 - [ ] gauges
 - [ ] callback counters and gauges
-- [ ] endpoint format
+- [x] endpoint format
 
 ## Intro
 The metrics package is a home grown package created during the development of Rend. There's a few reasons behind the decision to make a new package, but the primary driving force going forward is to have the freedom to maintain compatibility with the Atlas metrics system in use at Netflix. The histograms (to be described later) are an example of this.
@@ -38,3 +38,62 @@ There are several types of metrics:
 * Histograms (uint64 only)
 
 Both types of gauges also have a callback version where the endpoint, while gathering metrics, will call the function given to retrieve the metric value rather than keep it internally. This supports things like the internal usage at Netflix where we need to retrieve RocksDB metrics and cannot directly update them when they change. There is also a bulk callback where the user can return slices of integer and float metrics, but the usage is more complicated because the user must properly set up the tags.
+
+## Endpoint
+
+The endpoint returns all of the metrics that are tracked every time the endpoint is called. The assumption made is that an external process will ping the metrics once a minute in order to retrieve the metrics. There's no sense of a time interval within the metrics package for this reason. At Netflix, there is a sidecar process which will read from the endpoint once a minute to retrieve the latest data.
+
+The endpoint will return all of the tracked metrics as well as all of the memory and GC statistics returned from a call to [`runtime.ReadMemStats`](https://golang.org/pkg/runtime/#ReadMemStats). The metrics are returned one per line, starting with the name, then the tags, then the value. The name and tags are joined by vertical bars (`|`). The name is always first but the tags have no ordering after that. Each tag name is separated from the tag value by an asterisk (`*`) character. The value of the metric is separated from the name and tags by a space. All metrics include the type and dataType tags, but may include more. The valid values for the `type` tag are `counter` and `gauge`. The valid values for the `dataType` tag are `uint64` and `float64`.
+
+There's a few places where some extra tags are added based on context, such as percentiles for gc pause times and a special percentile tag for integration with Atlas. The output can be rather large, sometimes over 12k lines, so the system that reads it should probably do a little bit of filtering to remove things like 0 counters and other unchanging metrics.
+
+Here's some example output:
+
+* `rend_alloc_mallocs|type*counter|dataType*uint64|size*32 3959`
+  * Name: rend_alloc_mallocs
+  * Tags: type -> counter, dataType -> uint64, size -> 32
+  * Value: 3959
+  * Meaning: The number of allocations since the start of the program in the 32 byte allocation span class.
+* `rend_mem_heap_alloc|type*gauge|dataType*uint64 20117504`
+  * Name: rend_mem_heap_alloc
+  * Tags: type -> gauge, dataType -> uint64
+  * Value: 20117504
+  * Meaning: The total ram allocated on the heap
+* `rend_gc_pause|type*gauge|dataType*float64|statistic*percentile90 454301`
+  * Name: rend_gc_pause
+  * Tags: type -> gauge, dataType -> float64, statistic -> percentile90
+  * Value: 454301
+  * Meaning: The 90th percentile gc pause time (for recent GC's, see docs for detail)
+* `rend_gc_gc_cpu_frac|type*gauge|dataType*float64 0.168597`
+  * Name: rend_gc_gc_cpu_frac
+  * Tags: type -> gauge, dataType -> float64
+  * Value: 0.168597
+  * Meaning: The fraction of time spent in GC
+* `rend_bhist_get|type*counter|dataType*uint64|percentile*T002E 0`
+  * Name: rend_bhist_get
+  * Tags: type -> counter, dataType -> uint64, percentile -> T002E
+  * Value: 0
+  * Meaning: A bucket in a bucketized histogram (a.k.a. a [`PercentileTimer`](http://netflix.github.io/spectator/en/latest/javadoc/spectator-api/com/netflix/spectator/api/histogram/PercentileTimer.html) from the [Spectator](https://github.com/Netflix/spectator) library)
+
+## Counters
+
+Counters are the basic workhorse of metrics. They are a basic atomic counter that is monotonically increasing. There is no API support for decrementing counters, gauges would be a better metric type to use if the value is constantly going up and down. The counter output is not time segmented in the output of the endpoint so the aggregation system needs to do the time aggregation for you. This is a result of the way metrics are ingested within Netflix.
+
+Counters can be registered with the metrics package by using the `AddCounter` method:
+
+```go
+var MetricFoo = metrics.AddCounter("foo", nil)
+```
+
+And incremented using either the `IncCounter` or `IncCounterBy` methods:
+
+```go
+metrics.IncCounter(MetricFoo)
+metrics.IncCounterBy(MetricFoo, 4)
+```
+
+In the endpoint output they have the `type` tag set to `counter` and the `dataType` tag set to `uint64`. In the above example, the endpoint would return:
+
+```
+foo|type*counter|dataType*uint64 5
+```
