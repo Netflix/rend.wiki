@@ -2,7 +2,7 @@
 - [x] counters
 - [ ] histograms
 - [x] gauges
-- [ ] callback counters and gauges
+- [x] callback counters and gauges
 - [x] endpoint format
 
 ## Intro
@@ -118,9 +118,33 @@ metrics.SetIntGauge(MetricFooInt, 4)
 metrics.SetFloatGauge(MetricFooFloat, 0.4)
 ```
 
-In the endpoint output they have the `type` tag set to `gauge` and the `dataType` tag set to `uint64` for int counters and `float64` for float counters. In the above example, the endpoint would return:
+In the endpoint output they have the `type` tag set to `gauge` and the `dataType` tag set to `uint64` for int gauges and `float64` for float gauges. In the above example, the endpoint would return:
 
 ```
 foo_int|type*gauge|dataType*uint64 4
 foo_float|type*gauge|dataType*float64 0.4
 ```
+
+## Callback Metrics
+
+The value of counters and gauges are the same with this type of metric, so the above descriptions still apply. Callback metrics are registered functions that will return the proper value to the metrics package when requested. Gauges are the ones specifically supported with named functions, but other types of metrics can be added through the BulkCallback API.
+
+Callback gauges can be registered with the `RegisterIntGaugeCallback` and `RegisterFloatGaugeCallback` functions:
+
+```go
+RegisterIntGaugeCallback("foo_int_cb", nil, func() uint64 { return 4 })
+RegisterFloatGaugeCallback("foo_float_cb", nil, func() float64 { return 0.4 })
+```
+
+The functions passed will be called every time the endpoint is called. The functions should close over whatever they need to access the proper information. There's no methods after this to set the gauges separately from the callbacks being called.
+
+In the endpoint output they have the `type` tag set to `gauge` and the `dataType` tag set to `uint64` for int gauges and `float64` for float gauges. In the above example, the endpoint would return:
+
+```
+foo_int_cb|type*gauge|dataType*uint64 4
+foo_float_cb|type*gauge|dataType*float64 0.4
+```
+
+The `BulkCallback` API is used when there are many metrics to add all at once which would be either too burdensome to do as separate functions, or simply more efficient to batch. The callback function type returns slices of `IntMetric` and `FloatMetric`, which are composite types that already contain the tags. This means that the user of this API is expected to properly tag things as counters or gauges and with the proper data type. The tag keys for type and data type can be accessed as the `metrics.TagMetricType` and `metrics.TagDataType` respectively. There are also constants for counter and gauge types as well as uint64 and float64 data types, which are `metrics. MetricTypeCounter`, `metrics. MetricTypeGauge`, `metrics. DataTypeUint64`, and `metrics. DataTypeFloat64` respectively.
+
+The bulk API is more complex to use and has less hand holding, so it is recommended to use the regular counters and gauges or callback gauges as needed.
