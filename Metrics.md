@@ -1,10 +1,3 @@
-- [x] general info
-- [x] counters
-- [ ] histograms
-- [x] gauges
-- [x] callback counters and gauges
-- [x] endpoint format
-
 ## Intro
 The metrics package is a home grown package created during the development of Rend. There's a few reasons behind the decision to make a new package, but the primary driving force going forward is to have the freedom to maintain compatibility with the Atlas metrics system in use at Netflix. The histograms (to be described later) are an example of this.
 
@@ -155,6 +148,8 @@ The histograms are primarily meant for recording timing information, though they
 
 Thee are two types of histograms that are simultaneously maintained behind the same API: a locally-significant histogram that stores the raw samples to get exact percentiles for the process, and a collectively significant bucketized histogram that matches the [Spectator](https://github.com/Netflix/spectator) [`PercentileTimer`](http://netflix.github.io/spectator/en/latest/javadoc/spectator-api/com/netflix/spectator/api/histogram/PercentileTimer.html)'s buckets. This allows aggregate percentiles across clusters with a small error. The [Atlas](https://github.com/Netflix/atlas) system does this for us internally (see: https://github.com/Netflix/atlas/wiki/math-percentiles).
 
+Internally, the histograms contain two buffers that flip every time the histograms are queried by the endpoint. This allows the endpoint to do its processing while blocking observations from being made for the minimal amount of time.
+
 Histograms can be registered using the `AddHistogram` method:
 
 ```go
@@ -169,3 +164,49 @@ Observations can be added to the histogram using the `ObserveHist` method:
 metrics.ObserveHist(HistFoo, 40)
 ```
 
+The histogram output contains groups of integer counters for the different supported percentiles, which are every 5% from 0 to 100% as well as 99th and 99.9th percentiles. It also includes a count of the observations submitted to the histogram in the period as well as the count of the observations kept.
+
+Regular histogram example output:
+
+```
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile0 0
+rend_hist_get_l1|type*counter|statistic*percentile5|dataType*uint64 758
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile10 768
+rend_hist_get_l1|statistic*percentile15|dataType*uint64|type*counter 778
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile20 793
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile25 820
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile30 835
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile35 846
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile40 856
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile45 868
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile50 883
+rend_hist_get_l1|type*counter|dataType*uint64|statistic*percentile55 914
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile60 984
+rend_hist_get_l1|type*counter|statistic*percentile65|dataType*uint64 1000
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile70 1203
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile75 1326
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile80 1397
+rend_hist_get_l1|statistic*percentile85|dataType*uint64|type*counter 1458
+rend_hist_get_l1|type*counter|dataType*uint64|statistic*percentile90 1534
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile95 1744
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile100 56389
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile99 3114
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*percentile99.9 4721
+rend_hist_get_l1|type*counter|dataType*uint64|statistic*count 18650819
+rend_hist_get_l1|dataType*uint64|type*counter|statistic*kept 18650819
+```
+
+The bucketized histogram output is a set of 276 counters that represent the pre-determined buckets of the `PercentileTimer`. The percentile tag is the tag required by the Spectator library to match agains the buckets.
+
+Bucketized hist example output:
+
+```
+rend_bhist_set_l1|dataType*uint64|type*counter|percentile*T0000 0
+rend_bhist_set_l1|type*counter|dataType*uint64|percentile*T0001 0
+rend_bhist_set_l1|type*counter|dataType*uint64|percentile*T0002 0
+rend_bhist_set_l1|type*counter|dataType*uint64|percentile*T0003 0
+...
+rend_bhist_set_l1|type*counter|dataType*uint64|percentile*T0111 0
+rend_bhist_set_l1|type*counter|dataType*uint64|percentile*T0112 0
+rend_bhist_set_l1|type*counter|dataType*uint64|percentile*T0113 0
+```
