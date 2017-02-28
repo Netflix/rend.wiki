@@ -1,0 +1,1 @@
+[[images/rend_component_architecture.png|alt=Rend component architecture]]
