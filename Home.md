@@ -9,7 +9,7 @@ Documentation checklist
   - [x] Batched handler
 - [x] Metrics package
 - [ ] Monitoring / metrics produced
-- [ ] Components and interfaces
+- [x] Components and interfaces
   - [ ] Server
   - [ ] Orchestrator
   - [ ] Handler
