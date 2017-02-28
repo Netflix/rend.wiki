@@ -24,7 +24,7 @@ The Orchestrator is the component (also pluggable) that has most of the smarts o
 
 The Handlers as the bottom are the pieces that translate the internal Memcached-like commands and calls into real, on the wire or on disk calls to handle data. These pieces are where the rubber meets the road. These are, of course, pluggable as well (notice a pattern?). Anything implementing the interface can be used as a Handler. Within Netflix, there are are a few already that have been developed, with varying levels of production readiness:
 
-* The regular handler - this is mostly a pass-thru translation from commands to Memcached calls
+* [The standard handler](https://github.com/Netflix/rend/wiki/Standard-Handler) - this is mostly a pass-through translation from commands to Memcached calls
 * The chunked handler - this needs some explanation, so see the detail page.
 * [A batching / connection pool handler](https://github.com/Netflix/rend/wiki/Batched-Handler) - uses a connection pool and batching to reduce syscalls
 * [rend-http handler](https://github.com/Netflix/rend-http) - translates a subset of calls into REST calls on the EVCache API
