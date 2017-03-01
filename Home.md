@@ -5,7 +5,7 @@ The wiki is still in the process of being filled in. Please be patient as detail
 Documentation checklist
 - [x] Handlers
   - [x] Standard handler
-  - [ ] Chunked handler
+  - [x] Chunked handler
   - [x] Batched handler
 - [x] Metrics package
 - [ ] Monitoring / metrics produced
