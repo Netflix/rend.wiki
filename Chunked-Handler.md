@@ -70,7 +70,7 @@ Get and GetE both need to fulfill the contract of the Handler interface by provi
 
 The get-and-touch operation functions much the same way as the Get operation, except each operation to Memcached is a get-and-touch instead of a Get.
 
-## Delete and Touch
+### Delete and Touch
 
 Both delete and touch need to operate on the metadata and all of the chunks to be successful, but they do so in opposite orders.
 
