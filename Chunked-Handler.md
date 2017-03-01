@@ -18,6 +18,9 @@ Of course, we were working on the problem from multiple angles, so Memcached act
 
 The chunking handler operates on groups of keys in the backing storage that appear as a single unit to the outside world. Every piece of data written includes a metadata key and one or more chunks of data, all of which are at a specific size. The size, as of now, is hardcoded for the data to fit into slab 12. This is a little over 1kB per chunk.
 
+[[images/rend_chunked_data_format_input.png|alt=Rend chunked data format - input]]
+[[images/rend_chunked_data_format_written.png|alt=Rend chunked data format - written]]
+
 The handler implements the `handlers.Handler` interface and thus performs the following operations:
 
 * Set
