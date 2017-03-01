@@ -18,8 +18,29 @@ Of course, we were working on the problem from multiple angles, so Memcached act
 
 The chunking handler operates on groups of keys in the backing storage that appear as a single unit to the outside world. Every piece of data written includes a metadata key and one or more chunks of data, all of which are at a specific size. The size, as of now, is hardcoded for the data to fit into slab 12. This is a little over 1kB per chunk.
 
+For example, in the images below there is an input datum and the final written output data into the backing cache. The input (in this example) is 4.6kB of data to be set. Let's assume the key in this example is simply `key`.
+
 [[images/rend_chunked_data_format_input.png|alt=Rend chunked data format - input]]
+
+The output from the chunked handler into the backing storage (Memcached) is a set of 6 items. The first is the metadata key, written as `key_meta`. This contains the original length and flags, the number of chunks stored, the size of each chunk, the inert time, and the expiration time along with a randomly generated token for lightweight verification of data.
+
+```go
+type metadata struct {
+	Length    uint32
+	OrigFlags uint32
+	NumChunks uint32
+	ChunkSize uint32
+	Instime   uint32
+	Exptime   uint32
+	Token     [tokenSize]byte
+}
+```
+
+After that are all of the data chunks to be written. The chunk keys are formed by combining the original key with a suffix `-XXXX` for the chunk number. E.g. in this instance they would be `key-0` through `key-4`. The last chunk in the set is always padded to be the same chunk size as the others. Without this, we could still have the same slab migration problems if all of the data increased in size slightly because the chunks would be in a lower slab. If we are missing a single chunk, the whole datum is irretrievable, so the last chunks must be padded as well.
+
 [[images/rend_chunked_data_format_written.png|alt=Rend chunked data format - written]]
+
+## Operations
 
 The handler implements the `handlers.Handler` interface and thus performs the following operations:
 
