@@ -40,6 +40,8 @@ After that are all of the data chunks to be written. The chunk keys are formed b
 
 [[images/rend_chunked_data_format_written.png|alt=Rend chunked data format - written]]
 
+Within each chunk, there is first a randomly generated token (the same as is stored in the metadata) that is used to check data integrity on reads. This token is prepended to each data chunk's value.
+
 ## Operations
 
 The handler implements the `handlers.Handler` interface and thus performs the following operations:
@@ -58,4 +60,20 @@ The handler implements the `handlers.Handler` interface and thus performs the fo
 
 ### Set, Add, Replace
 
-The set, add, and replace operations all work in the same way. First, a metadata value is created and sent to the backing store as a set, add, or replace operation. If the add or replace fails, those two paths will exit early and avoid the next pieces of work.
+The set, add, and replace operations all work in the same way. First, a metadata value is created and sent to the backing store as a set, add, or replace operation. If the add or replace fails, those two paths will exit early and avoid the next pieces of work. Subsequently, the chunked data is written to each chunk key in order. This is done more easily by a special chunking reader that ensures each chunk is the same length including padding in the last chunk.
+
+### Get, GetE
+
+Get and GetE both need to fulfill the contract of the Handler interface by providing an asynchronous interface to send back one item at a time. Both implementations are the same except when finally returning. GetE includes the expiration time, Get does not. In order to retrieve the data, the metadata is read first to understand the shape of the data. After that, each chunk is pulled into an intermediate buffer and rebuilt. Once the data is fully assembled it is shipped off to the channel receiver. If at any point of this process one of the pieces is missing, the whole key is returned as a miss.
+
+### Get and Touch (GAT)
+
+The get-and-touch operation functions much the same way as the Get operation, except each operation to Memcached is a get-and-touch instead of a Get.
+
+## Delete and Touch
+
+Both delete and touch need to operate on the metadata and all of the chunks to be successful, but they do so in opposite orders.
+
+Delete will first delete the metadata key to make it "invisible" and then delete the data chunks. This makes the effect of the delete immediate to other connections while it takes time to clean up all of the data.
+
+Touch will first touch all of the data chunks and then touch the metadata key just in case the data is very nearly about to be expired. If it expired in the middle of the operation, then the metadata would still exist but the data would be broken. By touching the metadata last it guarantees that all the chunks are still around.
