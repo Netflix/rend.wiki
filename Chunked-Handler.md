@@ -6,7 +6,7 @@ The way Memcached allocates memory is in size classes (slabs). Each of these sla
 
 Internally at Netflix, there are large batch jobs that run to compute personalized experiences for every single one of our members. Their output goes into the EVCache system which used to be just Memcached. Normally the output for these jobs are fairly consistent in size or change very slowly over time with other factors.
 
-This was ok until, of course, something drastically changed with the data size output of one of the batch jobs. Suddenly, nearly all data that was being written was also being evicted even though it appeared we had tons of free memory on the cache boxes. This is because the data size had changed enough overnight such that it was being written to a different slab. This would be OK if we had unlimited memory, but unfortunately the slab it was previously writing to took up nearly all of the available memory. Once the new slab had used as much memory as it could (maybe 10% of what it needed) it started consistently evicting an item for each new one written. This meant that, for that personalization job, only 10% of the output was kept. This was a huge waste of time and resources.
+This was ok until, of course, something drastically changed with the data size output of one of the batch jobs. Suddenly, nearly all data that was being written was also being evicted even though it appeared we had tons of free memory on the cache boxes. This is because the data size had changed enough overnight such that it was being written to a different slab. This would be OK if we had unlimited memory, but unfortunately the slab it was previously writing to took up nearly all of the available memory. Once the new slab had used as much memory as it could (maybe 10% of what it needed) it started consistently evicting an item for each new one written. This meant that for that personalization job only 10% of the output was kept. This was a huge waste of time and resources.
 
 In order to avoid this problem happening in the future, we decided to alter the way the data was stored in Memcached to avoid what we called the "slab migration" problem. The data would be separated into chunks of a fixed size (including padding on the last chunk) and written into the cache along with a metadata key to be able to retrieve the data again. This creates a much more complex interaction with the cache and slows down the access but provides a guarantee that we will not experience data loss because of a change in data size.
 
@@ -14,4 +14,24 @@ At first, the [EVCache client](https://github.com/Netflix/EVCache) was modified 
 
 Of course, we were working on the problem from multiple angles, so Memcached actually received a large patch (where we consulted with dormando, the maintainer) that mitigated this type of slab migration problem by allowing pages to more freely move between slabs. This created a free list of pages and allowed Memcached to move items around within a slab to compact it to free pages as well. Now Memcached reacts much better than it did before. This doesn't *completely* obviate the need for a chunked handler because the system is inherently reactive. If you write too fast into a new, smaller slab it could still evict data, but this is now a much harder problem to experience.
 
-## Overview
+## How it works
+
+The chunking handler operates on groups of keys in the backing storage that appear as a single unit to the outside world. Every piece of data written includes a metadata key and one or more chunks of data, all of which are at a specific size. The size, as of now, is hardcoded for the data to fit into slab 12. This is a little over 1kB per chunk.
+
+The handler implements the `handlers.Handler` interface and thus performs the following operations:
+
+* Set
+* Add
+* Replace
+* Append
+* Prepend
+* Get
+* GetE
+* GAT
+* Delete
+* Touch
+
+
+### Set, Add, Replace
+
+The set, add, and replace operations all work in the same way. First, a metadata value is created and sent to the backing store as a set, add, or replace operation. If the add or replace fails, those two paths will exit early and avoid the next pieces of work.
