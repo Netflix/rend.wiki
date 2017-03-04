@@ -5,3 +5,4 @@
    - **[Batched Handler](https://github.com/Netflix/rend/wiki/Batched-Handler)**
 - **[Metrics](https://github.com/Netflix/rend/wiki/Metrics)**
 - **[Rend Components](https://github.com/Netflix/rend/wiki/Components)**
+   - **[Server](https://github.com/Netflix/rend/wiki/Server)**
