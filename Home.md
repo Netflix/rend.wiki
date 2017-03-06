@@ -10,7 +10,7 @@ Documentation checklist
 - [x] Metrics package
 - [ ] Monitoring / metrics produced
 - [x] Components and interfaces
-  - [ ] Server
+  - [x] Server
   - [ ] Orchestrator
   - [ ] Handler
   - [ ] Protocol
