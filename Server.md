@@ -21,3 +21,5 @@ type ServerConst func(conns []io.Closer, rp common.RequestParser, o orcas.Orca) 
 ```
 
 The conns are the external connection and backend connection(s) that will need to be closed if the server is closed. Typically this happens when a client disconnects and the read for the next request fails.
+
+Rend, as it stands today (March 2017), has only one listen / accept loop implementation which is not pluggable. It's a basic accept loop that pulls off new connections and spins off an intermediate goroutine which then spins off a server instance constructed from the given `ServerConst`. This intermediate goroutine does protocol disambiguation, which is one of the quirks of the Memcached protocol. It must check the first byte to be received over the connection in order to determine if the connection is using the text or the binary protocol. In the future it may be possible to provide custom code to disambiguate in order to support additional protocols, but that is not available yet. The intermediate goroutine is needed in order to prevent a single connection that never sends a request from blocking the accept loop.
