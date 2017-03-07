@@ -32,6 +32,20 @@ Rend, as it stands today (March 2017), has only one listen / accept loop impleme
 
 [[images/rend_server_accept_and_protocol_disambiguation.png|alt=Rend server accept loop and protocol disambiguation]]
 
+Internally the server loop is very straightforward:
+
+1) Parse the next request
+2) Figure out what kind of request it is
+3) Hand off to the orchestrator
+4) Collect metrics
+5) Repeat
+
+[[images/rend_server_basic_structure.png|alt=Rend server basic structure]]
+
+### Creating your own server
+
+The server abstraction is not perfect, but the basics are there. You are able to replace most of the logic that the server would perform except for protocol disambiguation. It is recommended to copy the default server if you want to create a different implementation and go from there. The default server has some side effects that are desirable to keep, such as collecting histogram latency metrics and maintaining counts of different types of front-door requests.
+
 ## RequestParser interface
 
 The `common.RequestParser` interface is responsible for supplying a stream of requests to the server loop. It has a relatively complex set of return values. The server makes use of all of these in order to fulfill a request.
