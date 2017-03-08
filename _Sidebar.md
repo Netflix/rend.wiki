@@ -1,5 +1,6 @@
 - **[Home](https://github.com/Netflix/rend/wiki)**
-- **[Metrics](https://github.com/Netflix/rend/wiki/Metrics)**
+- **Metrics**
+  - **[Metrics](https://github.com/Netflix/rend/wiki/Metrics-Package)**
 - **[Rend Components](https://github.com/Netflix/rend/wiki/Components)**
   - **[Server](https://github.com/Netflix/rend/wiki/Server)**
   - **[Orchestrator](https://github.com/Netflix/rend/wiki/Orchestrator)**
