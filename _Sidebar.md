@@ -3,7 +3,7 @@
   - **[Metrics Package](https://github.com/Netflix/rend/wiki/Metrics-Package)**
 - **[Rend Components](https://github.com/Netflix/rend/wiki/Components)**
   - **[Server](https://github.com/Netflix/rend/wiki/Server)**
-  - **[Orchestrator](https://github.com/Netflix/rend/wiki/Orchestrator)**
+  - **[Orchestrators](https://github.com/Netflix/rend/wiki/Orchestrators)**
   - **[Handlers](https://github.com/Netflix/rend/wiki/Handlers)**
      - **[Standard Handler](https://github.com/Netflix/rend/wiki/Standard-Handler)**
      - **[Chunked Handler](https://github.com/Netflix/rend/wiki/Chunked-Handler)**

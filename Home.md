@@ -12,6 +12,10 @@ Documentation checklist
 - [x] Components and interfaces
   - [x] Server
   - [x] Orchestrator
+    - [ ] L1Only
+    - [ ] L1L2
+    - [ ] L1L2Batch
+    - [ ] Locked
   - [ ] Protocol
   - [x] Handlers
     - [x] Standard handler
