@@ -11,7 +11,7 @@ Documentation checklist
 - [ ] Monitoring / metrics produced
 - [x] Components and interfaces
   - [x] Server
-  - [ ] Orchestrator
+  - [x] Orchestrator
   - [ ] Handler
   - [ ] Protocol
 - [ ] Configuration
