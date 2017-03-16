@@ -4,7 +4,8 @@
 - **[Rend Components](https://github.com/Netflix/rend/wiki/Components)**
   - **[Server](https://github.com/Netflix/rend/wiki/Server)**
   - **[Orchestrators](https://github.com/Netflix/rend/wiki/Orchestrators)**
+    - **[L1Only](https://github.com/Netflix/rend/wiki/L1Only)**
   - **[Handlers](https://github.com/Netflix/rend/wiki/Handlers)**
-     - **[Standard Handler](https://github.com/Netflix/rend/wiki/Standard-Handler)**
-     - **[Chunked Handler](https://github.com/Netflix/rend/wiki/Chunked-Handler)**
-     - **[Batched Handler](https://github.com/Netflix/rend/wiki/Batched-Handler)**
+    - **[Standard Handler](https://github.com/Netflix/rend/wiki/Standard-Handler)**
+    - **[Chunked Handler](https://github.com/Netflix/rend/wiki/Chunked-Handler)**
+    - **[Batched Handler](https://github.com/Netflix/rend/wiki/Batched-Handler)**
